@@ -14,6 +14,8 @@ async def summarize_themes(state: GraphState) -> GraphState:
     client = AsyncOpenAI()
 
     summaries: list[ThemeSummary] = []
+    errors = state.errors[:]
+
     for theme in state.themes:
         items = []
         for _id in theme.ids:
@@ -36,7 +38,7 @@ async def summarize_themes(state: GraphState) -> GraphState:
             raw = json.loads(content)
             summaries.append(ThemeSummary(**raw))
         except Exception as e:
-            state.errors.append(f"summarize_json_parse_error[{theme.name}]: {e}")
+            errors.append(f"summarize_json_parse_error[{theme.name}]: {e}")
             summaries.append(
                 ThemeSummary(
                     theme=theme.name,
@@ -46,5 +48,4 @@ async def summarize_themes(state: GraphState) -> GraphState:
                 )
             )
 
-    state.theme_summaries = summaries
-    return state
+    return state.model_copy(update={"theme_summaries": summaries, "errors": errors})

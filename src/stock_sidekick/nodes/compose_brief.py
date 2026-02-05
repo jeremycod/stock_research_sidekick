@@ -24,5 +24,5 @@ async def compose_brief(state: GraphState) -> GraphState:
         messages=[{"role": "system", "content": COMPOSE_SYSTEM}, {"role": "user", "content": user}],
     )
 
-    state.brief_md = (resp.choices[0].message.content or "").strip()
-    return state
+    brief_md = (resp.choices[0].message.content or "").strip()
+    return state.model_copy(update={"brief_md": brief_md})

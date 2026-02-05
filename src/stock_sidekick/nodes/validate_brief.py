@@ -10,17 +10,19 @@ ADVICE_PATTERNS = [
 ]
 
 async def validate_brief(state: GraphState) -> GraphState:
+    errors = state.errors[:]
+
     if not state.brief_md:
-        state.errors.append("brief_missing")
-        return state
+        errors.append("brief_missing")
+        return state.model_copy(update={"errors": errors})
 
     txt = state.brief_md
     for pat in ADVICE_PATTERNS:
         txt = re.sub(pat, "[removed]", txt, flags=re.IGNORECASE)
 
-    state.brief_md = txt.strip()
+    brief_md = txt.strip()
 
     if state.news_filtered and ("http://" not in txt and "https://" not in txt):
-        state.errors.append("no_citations_detected")
+        errors.append("no_citations_detected")
 
-    return state
+    return state.model_copy(update={"brief_md": brief_md, "errors": errors})

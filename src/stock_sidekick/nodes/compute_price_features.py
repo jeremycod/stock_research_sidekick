@@ -42,10 +42,10 @@ async def compute_price_features(state: GraphState) -> GraphState:
         dd = (p.adjusted_close - peak) / peak * 100.0
         max_dd = min(max_dd, dd)
 
-    state.price_features = PriceFeatures(
+    price_features = PriceFeatures(
         latest_close=float(latest),
         pct_change=float(pct_change),
         volatility=float(volatility),
         max_drawdown=float(max_dd),
     )
-    return state
+    return state.model_copy(update={"price_features": price_features})

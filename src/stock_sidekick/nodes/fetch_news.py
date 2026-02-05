@@ -16,5 +16,5 @@ async def fetch_news(state: GraphState) -> GraphState:
         if len(results) >= limit:
             break
 
-    state.news_results = results[:limit]
-    return state
+    news_results = results[:limit]
+    return state.model_copy(update={"news_results": news_results})

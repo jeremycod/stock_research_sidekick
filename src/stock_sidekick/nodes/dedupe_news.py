@@ -17,5 +17,4 @@ async def dedupe_news(state: GraphState) -> GraphState:
         seen_url.add(item.url)
         seen_title.add(t)
         out.append(item)
-    state.news_filtered = out
-    return state
+    return state.model_copy(update={"news_filtered": out})

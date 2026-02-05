@@ -22,12 +22,15 @@ async def cluster_themes(state: GraphState) -> GraphState:
     )
 
     content = resp.choices[0].message.content or "{}"
+    errors = state.errors[:]
+    themes = []
+
     try:
         raw = json.loads(content)
-        themes = raw.get("themes") or []
-        state.themes = [Theme(**t) for t in themes]
+        themes_raw = raw.get("themes") or []
+        themes = [Theme(**t) for t in themes_raw]
     except Exception as e:
-        state.errors.append(f"cluster_json_parse_error: {e}")
-        state.themes = [Theme(name="Recent coverage", ids=[it.id for it in items])]
+        errors.append(f"cluster_json_parse_error: {e}")
+        themes = [Theme(name="Recent coverage", ids=[it.id for it in items])]
 
-    return state
+    return state.model_copy(update={"themes": themes, "errors": errors})
