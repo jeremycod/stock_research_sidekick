@@ -14,6 +14,7 @@ dependencies = [
   "pytest>=7.0.0",
   "pytest-asyncio>=0.23.0",
   "ipykernel>=7.1.0",
+  "pydevd-pycharm>=261.19799.40",
 ]
 
 [project.scripts]

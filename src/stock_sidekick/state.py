@@ -44,11 +44,22 @@ class PriceFeatures(BaseModel):
     volatility: float
     max_drawdown: float
 
+class SymbolMatch(BaseModel):
+    symbol: str
+    name: str
+    type: str  # "Equity", "ETF", etc.
+    region: str
+    currency: str
+    match_score: float
+
 class GraphState(BaseModel):
     ticker: str
     window_days: int
     depth: Depth = "standard"
     debug: bool = False
+    auto: bool = False  # Skip interactive prompts
+    refresh_ticker: bool = False  # Bypass ticker cache
+    exchange: Optional[str] = None  # Preferred exchange (e.g., "NYSE", "NASDAQ", "HK")
 
     plan: Optional[ResearchPlan] = None
 

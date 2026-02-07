@@ -3,6 +3,7 @@ from __future__ import annotations
 from langgraph.graph import StateGraph, END
 
 from .state import GraphState
+from .nodes.resolve_ticker import resolve_ticker
 from .nodes.normalize_input import normalize_input
 from .nodes.plan_research import plan_research
 from .nodes.fetch_prices import fetch_prices
@@ -17,6 +18,7 @@ from .nodes.validate_brief import validate_brief
 def build_graph():
     g = StateGraph(GraphState)
 
+    g.add_node("resolve_ticker", resolve_ticker)
     g.add_node("normalize_input", normalize_input)
     g.add_node("plan_research", plan_research)
     g.add_node("fetch_prices", fetch_prices)
@@ -28,7 +30,8 @@ def build_graph():
     g.add_node("compose_brief", compose_brief)
     g.add_node("validate_brief", validate_brief)
 
-    g.set_entry_point("normalize_input")
+    g.set_entry_point("resolve_ticker")
+    g.add_edge("resolve_ticker", "normalize_input")
     g.add_edge("normalize_input", "plan_research")
     g.add_edge("plan_research", "fetch_prices")
     g.add_edge("fetch_prices", "compute_price_features")
